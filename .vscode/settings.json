@@ -1,0 +1,31 @@
+{
+    // ---- Build: one CMake tree at the repo root ----
+    "cmake.useCMakePresets": "always",
+    "cmake.configureOnOpen": true,
+    "cmake.sourceDirectory": "${workspaceFolder}",
+
+    // ---- Code navigation: Microsoft C/C++ (cpptools) is the single IntelliSense engine ----
+    // Ctrl+Click / F12 = go to definition, Alt+F12 = peek, Shift+F12 = all references,
+    // Ctrl+T = find any symbol in the whole code base (HAL, LL, CMSIS, FreeRTOS).
+    "C_Cpp.intelliSenseEngine": "default",
+    "C_Cpp.default.configurationProvider": "ms-vscode.cmake-tools",
+    "C_Cpp.workspaceSymbols": "All",
+    "C_Cpp.dimInactiveRegions": true,
+    "stm32cube-ide-clangd.enable": false,
+
+    // ---- Vendor code is for reading: open Drivers/ and Middlewares/ read-only ----
+    "files.readonlyInclude": {
+        "Drivers/**": true,
+        "Middlewares/**": true
+    },
+
+    // ---- Search (Ctrl+Shift+F) covers all sources, but not build output ----
+    "search.exclude": {
+        "build/**": true
+    },
+    "files.associations": {
+        "*.h": "c",
+        "*.s": "arm",
+        "*.ld": "linkerscript"
+    }
+}

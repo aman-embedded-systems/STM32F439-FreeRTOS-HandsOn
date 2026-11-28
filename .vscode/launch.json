@@ -1,0 +1,31 @@
+{
+    // Debugs the project selected as "Launch target" in the CMake status bar.
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "STM32Cube: ST-LINK (selected CMake target)",
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "preBuild": "${command:cmake.build}",
+            "runEntry": "main",
+            "imagesAndSymbols": [
+                { "imageFileName": "${command:cmake.launchTargetPath}" }
+            ]
+        },
+        {
+            "name": "Cortex-Debug: ST-LINK (selected CMake target)",
+            "type": "cortex-debug",
+            "request": "launch",
+            "servertype": "stlink",
+            "cwd": "${workspaceFolder}",
+            "executable": "${command:cmake.launchTargetPath}",
+            "preLaunchTask": "CMake: build",
+            "device": "STM32F439NI",
+            "runToEntryPoint": "main",
+            "rtos": "FreeRTOS",
+            "showDevDebugOutput": "none"
+        }
+    ]
+}

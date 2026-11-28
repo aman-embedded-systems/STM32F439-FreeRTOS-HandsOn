@@ -1,0 +1,30 @@
+﻿{
+    "version": 4,
+    "configurations": [
+        {
+            "name": "STM32F439",
+            "compileCommands": "${workspaceFolder}/build/Debug/compile_commands.json",
+            "compilerPath": "C:/Program Files (x86)/Arm GNU Toolchain arm-none-eabi/14.2 rel1/bin/arm-none-eabi-gcc.exe",
+            "compilerArgs": ["-mcpu=cortex-m4", "-mthumb", "-mfpu=fpv4-sp-d16", "-mfloat-abi=hard"],
+            "intelliSenseMode": "gcc-arm",
+            "cStandard": "c11",
+            "includePath": [
+                "${workspaceFolder}/cmake/hal_conf_full",
+                "${workspaceFolder}/Drivers/CMSIS/Include",
+                "${workspaceFolder}/Drivers/CMSIS/Device/ST/STM32F4xx/Include",
+                "${workspaceFolder}/Drivers/STM32F4xx_HAL_Driver/Inc",
+                "${workspaceFolder}/Drivers/BSP/STM324x9I_EVAL",
+                "${workspaceFolder}/Drivers/BSP/Components",
+                "${workspaceFolder}/Middlewares/Third_Party/FreeRTOS/Source/include",
+                "${workspaceFolder}/Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS",
+                "${workspaceFolder}/Middlewares/Third_Party/FreeRTOS/Source/portable/GCC/ARM_CM4F",
+                "${workspaceFolder}/04_FreeRTOS/RTOS_01_ThreadCreation/Inc"
+            ],
+            "defines": ["STM32F439xx", "USE_HAL_DRIVER", "USE_FULL_LL_DRIVER", "USE_STM324x9I_EVAL"],
+            "browse": {
+                "path": ["${workspaceFolder}"],
+                "limitSymbolsToIncludedHeaders": false
+            }
+        }
+    ]
+}
