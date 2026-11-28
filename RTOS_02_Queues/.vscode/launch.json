@@ -1,0 +1,28 @@
+﻿{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "STM32Cube: ST-LINK debug (RTOS_02_Queues)",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "preBuild": "${command:st-stm32-ide-debug-launch.build}",
+            "runEntry": "main",
+            "imagesAndSymbols": [
+                { "imageFileName": "${workspaceFolder}/build/Debug/RTOS_02_Queues.elf" }
+            ]
+        },
+        {
+            "type": "cortex-debug",
+            "request": "launch",
+            "name": "Cortex-Debug: ST-LINK (RTOS_02_Queues)",
+            "servertype": "stlink",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/RTOS_02_Queues.elf",
+            "device": "STM32F439NI",
+            "runToEntryPoint": "main",
+            "rtos": "FreeRTOS"
+        }
+    ]
+}

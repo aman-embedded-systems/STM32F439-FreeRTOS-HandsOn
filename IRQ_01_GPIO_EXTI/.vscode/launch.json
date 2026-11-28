@@ -1,0 +1,28 @@
+﻿{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "type": "stlinkgdbtarget",
+            "request": "launch",
+            "name": "STM32Cube: ST-LINK debug (IRQ_01_GPIO_EXTI)",
+            "origin": "snippet",
+            "cwd": "${workspaceFolder}",
+            "preBuild": "${command:st-stm32-ide-debug-launch.build}",
+            "runEntry": "main",
+            "imagesAndSymbols": [
+                { "imageFileName": "${workspaceFolder}/build/Debug/IRQ_01_GPIO_EXTI.elf" }
+            ]
+        },
+        {
+            "type": "cortex-debug",
+            "request": "launch",
+            "name": "Cortex-Debug: ST-LINK (IRQ_01_GPIO_EXTI)",
+            "servertype": "stlink",
+            "cwd": "${workspaceFolder}",
+            "executable": "${workspaceFolder}/build/Debug/IRQ_01_GPIO_EXTI.elf",
+            "device": "STM32F439NI",
+            "runToEntryPoint": "main",
+            "rtos": ""
+        }
+    ]
+}
