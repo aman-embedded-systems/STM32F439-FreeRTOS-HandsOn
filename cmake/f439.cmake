@@ -31,6 +31,28 @@ function(f439_baremetal_project target)
     f439_finish_target(${target} ${F439_LINKER_SCRIPT})
 endfunction()
 
+# A HAL project written for this repo: lists only the HAL modules it uses.
+#   f439_hal_project(<target>
+#       SOURCES     Src/main.c ...
+#       HAL_MODULES hal_gpio hal_rcc ... ll_sdmmc     (file names without stm32f4xx_ / .c)
+#       INCLUDES    dirs with stm32f4xx_hal_conf.h etc.)
+function(f439_hal_project target)
+    cmake_parse_arguments(ARG "" "" "SOURCES;HAL_MODULES;INCLUDES" ${ARGN})
+    set(hal_srcs
+        ${CUBE_F4}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal.c
+        ${CUBE_F4}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_cortex.c)
+    foreach(m IN LISTS ARG_HAL_MODULES)
+        list(APPEND hal_srcs ${CUBE_F4}/Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_${m}.c)
+    endforeach()
+    add_executable(${target} ${ARG_SOURCES} ${hal_srcs} ${F439_STARTUP})
+    target_include_directories(${target} PRIVATE
+        ${ARG_INCLUDES}
+        ${CUBE_F4}/Drivers/STM32F4xx_HAL_Driver/Inc
+        ${F439_CMSIS_INCLUDES})
+    target_compile_definitions(${target} PRIVATE STM32F439xx USE_HAL_DRIVER)
+    f439_finish_target(${target} ${F439_LINKER_SCRIPT})
+endfunction()
+
 # Index-only target: compiles EVERY HAL and LL source so all of them appear in
 # compile_commands.json (full Ctrl+Click / Find All References inside the drivers).
 # Not part of "all"; build it with:  cmake --build --preset Debug --target hal_ll_full_index

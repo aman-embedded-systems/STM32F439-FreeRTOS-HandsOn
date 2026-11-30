@@ -6,6 +6,11 @@
 | SD_02_SDIO_DMA_IRQ_Registers | registers | Same driver with DMA2 (SDIO as flow controller) + SDIO/DMA interrupts, throughput at 8/16/24 MHz, polling overrun at 24 MHz, error counters |
 | SD_03_FatFs_uSD_HAL | HAL + BSP + FatFs | ST example: `HAL_SD_*` + DMA, FatFs mount/format/write/read of a file |
 | SD_04_FatFs_uSD_RTOS | HAL + FatFs + FreeRTOS | ST example: the same from an RTOS task (FatFs re-entrancy, DMA completion → semaphore) |
+| SD_05_HAL_SD_Polling | HAL | `HAL_SD_Init`, card info/CID/CSD, `HAL_SD_ReadBlocks` / `WriteBlocks` / `Erase`, card-state polling (written for this repo, HAL twin of SD_01) |
+| SD_06_HAL_SD_IT_DMA | HAL | Polling vs `HAL_SD_ReadBlocks_IT` vs `HAL_SD_ReadBlocks_DMA`: same data, KB/s and SDIO interrupts per MB for each, error recovery with `HAL_SD_Abort` (written for this repo) |
+
+HAL glue for SD_05/06 is in [common_hal/](common_hal/): `HAL_SD_MspInit` (GPIO AF12, DMA2 Stream3/6 channel 4, NVIC), IRQ handlers, callbacks, 168 MHz clock, printf on USART1.
+Suggested order: SD_01 (registers) → SD_05 (same with HAL) → SD_02 (registers + DMA) → SD_06 (HAL IT/DMA) → SD_03 (FatFs) → SD_04 (FatFs + RTOS).
 
 The register-level driver is in [common/sdio_sd.c](common/sdio_sd.c) (~500 lines, every step commented).
 Compare it with ST's: `Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_sd.c` (state machine, DMA callbacks)

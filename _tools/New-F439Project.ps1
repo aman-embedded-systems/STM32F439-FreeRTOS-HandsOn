@@ -70,7 +70,16 @@ Get-ChildItem $ide -Recurse -File -Include syscalls.c,sysmem.c | ForEach-Object 
   Copy-Item $_.FullName "$dest\Startup\$($_.Name)" -Force
   $sources.Add('${CMAKE_CURRENT_SOURCE_DIR}/Startup/' + $_.Name)
 }
-Copy-Item "$Workspace\Drivers\CMSIS\Device\ST\STM32F4xx\Source\Templates\gcc\startup_stm32f439xx.s" "$dest\Startup\startup_stm32f439xx.s" -Force
+# Use the generic F439 startup, unless ST's own startup does something special:
+# the *_DataMemory examples start on a temporary stack in internal SRAM (__initial_spTop)
+# because their real stack lives in external SRAM/SDRAM that is not running yet at reset.
+$stStartup = Get-ChildItem $ide -Recurse -Filter *.s | Select-Object -First 1
+if ($stStartup -and (Select-String -Path $stStartup.FullName -Pattern '__initial_spTop' -Quiet)) {
+  Copy-Item $stStartup.FullName "$dest\Startup\startup_stm32f439xx.s" -Force
+  Write-Host "  using ST's own startup file ($($stStartup.Name)): temporary stack in internal SRAM"
+} else {
+  Copy-Item "$Workspace\Drivers\CMSIS\Device\ST\STM32F4xx\Source\Templates\gcc\startup_stm32f439xx.s" "$dest\Startup\startup_stm32f439xx.s" -Force
+}
 $ld = Get-ChildItem $ide -Filter *.ld | Select-Object -First 1
 Copy-Item $ld.FullName "$dest\STM32F439NIHX_FLASH.ld" -Force
 $sources.Add('${CMAKE_CURRENT_SOURCE_DIR}/Startup/startup_stm32f439xx.s')
