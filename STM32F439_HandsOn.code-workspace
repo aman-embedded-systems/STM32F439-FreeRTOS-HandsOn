@@ -1,0 +1,12 @@
+{
+    // Double-click this file in File Explorer to open the STM32F439 hands-on workspace.
+    // "." = this folder (D:\STM32\workspace). Build, IntelliSense and debug settings
+    // come from .vscode/ in this folder.
+    "folders": [
+        {
+            "name": "STM32F439_HandsOn",
+            "path": "."
+        }
+    ],
+    "settings": {}
+}

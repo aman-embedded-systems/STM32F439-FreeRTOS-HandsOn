@@ -1,17 +1,17 @@
 # STM32F439NI hands-on: bare metal → interrupts → DMA → FreeRTOS
 
 A single VS Code workspace with the **full STM32F4 HAL / LL / CMSIS / FreeRTOS source code** inside it,
-so you can Ctrl+Click from your code down to the register level, and 20 small firmware projects
-that build in one go.
+so you can Ctrl+Click from your code down to the register level, and 24 small firmware projects
+that build in one go, ending with an SD card / SDIO driver track.
 
 Target: **STM32F439NI** (Cortex-M4F, 2 MB flash, 192 KB SRAM + 64 KB CCM).
 Board pins follow ST's **STM324x9I-EVAL** (LED1..4 = PG6/PG7/PG10/PG12, WAKEUP button = PA0, COM1 = USART1 PA9/PA10).
 On another board, change the pins first.
 
 ## Open it
-1. VS Code → **File → Open Folder… → `D:\STM32\workspace`** (open the folder itself, not a sub-folder).
+1. Double-click **`STM32F439_HandsOn.code-workspace`** in File Explorer, or in VS Code use **File → Open Folder… → `D:\STM32\workspace`** (the folder itself, not a sub-folder). Trust the folder when asked, otherwise C/C++ and CMake stay off (Restricted Mode).
 2. CMake Tools configures automatically (preset **Debug**). The status bar shows the **Build** target and **Launch** target. Pick the project there.
-3. **F7** builds the selected target. Running `_tools\Build-All.ps1` builds all 20 projects.
+3. **F7** builds the selected target. Running `_tools\Build-All.ps1` builds all 24 projects.
 
 ## Reading the code base
 
@@ -42,6 +42,9 @@ All 90 HAL and LL `.c` files are indexed (CMake target `hal_ll_full_index`), eve
 | Board support (LEDs, buttons, COM port) | `Drivers/BSP/STM324x9I_EVAL/` |
 | FreeRTOS kernel | `Middlewares/Third_Party/FreeRTOS/Source/` (`tasks.c`, `queue.c`, `portable/GCC/ARM_CM4F/port.c`) |
 | CMSIS-RTOS v1 wrapper used by the RTOS examples | `Middlewares/Third_Party/FreeRTOS/Source/CMSIS_RTOS/cmsis_os.c` |
+| SD card: HAL driver / low-level SDIO commands | `Drivers/STM32F4xx_HAL_Driver/Src/stm32f4xx_hal_sd.c` / `stm32f4xx_ll_sdmmc.c` (eMMC: `stm32f4xx_hal_mmc.c`) |
+| SD card: register-level driver written for this repo | `05_SD_SDIO/common/sdio_sd.c` |
+| FAT file system | `Middlewares/Third_Party/FatFs/src/ff.c` |
 
 ## Learning path
 
@@ -83,6 +86,17 @@ All 90 HAL and LL `.c` files are indexed (CMake target `hal_ll_full_index`), eve
 
 Tip: in RTOS projects, read `FreeRTOSConfig.h` (Inc/) and `port.c` (`xPortPendSVHandler`, `xPortSysTickHandler`) to see how the scheduler uses the Cortex-M4 exceptions.
 
+### 05_SD_SDIO: SD card driver track (registers → HAL → FatFs → FreeRTOS)
+Puts the previous four steps together: clock tree, GPIO alternate functions, interrupts, DMA and an RTOS, all on one real peripheral.
+Full notes (init sequence, commands/responses, error-flag debugging map, throughput, eMMC differences): [05_SD_SDIO/README.md](05_SD_SDIO/README.md).
+
+| Project | You learn |
+|---|---|
+| SD_01_SDIO_Polling_Registers | PLL48 clock, power sequencing, CMD0/CMD8/ACMD41/CMD2/CMD3/CMD9/CMD7/ACMD6, CID/CSD decode, block read/write, R1 status and CRC/timeout handling (written for this repo) |
+| SD_02_SDIO_DMA_IRQ_Registers | DMA2 with peripheral flow control, SDIO + DMA interrupts, multi-block CMD18/CMD12, throughput at 8/16/24 MHz, FIFO overrun when polling (written for this repo) |
+| SD_03_FatFs_uSD_HAL | `HAL_SD_*` with DMA, BSP card detect, FatFs on top (ST example) |
+| SD_04_FatFs_uSD_RTOS | Same from a FreeRTOS task (ST example) |
+
 ## Build and debug
 - Toolchain: Arm GNU Toolchain 14.2 (`arm-none-eabi-gcc`), CMake + Ninja, preset **Debug** (-O0 -g3) or **Release** (-Os).
 - Output per project: `build/Debug/<category>/<project>/<project>.elf/.hex/.bin/.map`.
@@ -100,5 +114,6 @@ Tip: in RTOS projects, read `FreeRTOSConfig.h` (Inc/) and `port.c` (`xPortPendSV
 
 ## License
 - `Drivers/` and `Middlewares/` are unmodified copies from STMicroelectronics' [STM32CubeF4](https://github.com/STMicroelectronics/STM32CubeF4) V1.29.0 and keep their own licenses (BSD-3-Clause / Apache-2.0 for ST code, MIT for FreeRTOS, see the LICENSE files in each folder).
-- Projects in `02_Interrupts`, `03_DMA/DMA_02..06` and `04_FreeRTOS` are ST examples with their original headers.
-- `01_BareMetal/*`, `03_DMA/DMA_01_MemToMem_Registers`, `cmake/` and `_tools/` are written for this repo.
+- `Middlewares/Third_Party/FatFs` is FatFs by ChaN (BSD-style license, see its LICENSE file), as shipped in STM32CubeF4.
+- Projects in `02_Interrupts`, `03_DMA/DMA_02..06`, `04_FreeRTOS` and `05_SD_SDIO/SD_03..04` are ST examples with their original headers.
+- `01_BareMetal/*`, `03_DMA/DMA_01_MemToMem_Registers`, `05_SD_SDIO/common`, `05_SD_SDIO/SD_01..02`, `cmake/` and `_tools/` are written for this repo.

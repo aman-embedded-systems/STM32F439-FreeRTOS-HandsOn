@@ -41,3 +41,9 @@ add_subdirectory(04_FreeRTOS/RTOS_03_Semaphore)
 add_subdirectory(04_FreeRTOS/RTOS_04_SemaphoreFromISR)
 add_subdirectory(04_FreeRTOS/RTOS_05_Mutexes)
 add_subdirectory(04_FreeRTOS/RTOS_06_Timers)
+
+# ---- 05 SD card / SDIO (registers, then HAL + FatFs, then FreeRTOS) ----
+add_subdirectory(05_SD_SDIO/SD_01_SDIO_Polling_Registers)
+add_subdirectory(05_SD_SDIO/SD_02_SDIO_DMA_IRQ_Registers)
+add_subdirectory(05_SD_SDIO/SD_03_FatFs_uSD_HAL)
+add_subdirectory(05_SD_SDIO/SD_04_FatFs_uSD_RTOS)
